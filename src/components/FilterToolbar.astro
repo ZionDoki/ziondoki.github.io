@@ -1,26 +1,29 @@
 ---
-interface Props {
-	group: string;
-	title: string;
-	tags: string[];
-}
-
-const { group, title, tags } = Astro.props;
+import Bi from './Bi.astro';
+import Mark from './Mark.astro';
+import {two} from '../gravity/catalog';
+const {items,papers=false}=Astro.props;
+const tags=[...new Set<string>(items.flatMap((e:{data:{tags:string[]}})=>e.data.tags))].sort();
 ---
-
-<div
-	class="reveal mb-4 flex flex-col gap-3 border-t border-[var(--border-fine)] pt-4 md:mb-6 md:flex-row md:items-center md:justify-between"
-	data-filter-group={group}
->
-	<p class="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--text-muted)]">{title}</p>
-	<div class="flex flex-wrap gap-x-4 gap-y-2 font-mono text-[11px] uppercase tracking-[0.18em]">
-		<button type="button" class="filter-chip" data-filter-value="all" aria-pressed="true">All</button>
-		{
-			tags.map((tag) => (
-				<button type="button" class="filter-chip" data-filter-value={tag} aria-pressed="false">
-					{tag}
-				</button>
-			))
-		}
-	</div>
+<div class="toolbar js">
+  {papers && <label class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6"/></svg>
+    <input type="search" data-search aria-label="Search publications" placeholder="Search publications" autocomplete="off"/>
+  </label>}
+  <div class="tools">
+    <label class="choose">
+      <span data-topic-name><Bi en="All topics" zh="全部主题"/></span>
+      <svg viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m1 1 6 6 6-6"/></svg>
+      <select data-topic aria-label="Topic">
+        <option value="">All topics</option>
+        {tags.map(t=><option value={t}>{t}</option>)}
+      </select>
+    </label>
+    {papers && <button class="sort" type="button" data-sort aria-pressed="false"><Bi en="Newest" zh="最新优先"/><svg viewBox="0 0 18 18" aria-hidden="true" stroke="currentColor" stroke-width="1.5" fill="none"><path d="M1 3h9M1 8h6M1 13h4M13 2v13m-4-4 4 4 4-4"/></svg></button>}
+    <span class="count" aria-live="polite">{two(items.length)} / {two(items.length)}</span>
+  </div>
+</div>
+<div class="none" hidden>
+  <p><Bi en="No matches found." zh="没有找到匹配的内容。"/></p>
+  <button data-reset class="pill"><Bi en="Clear filters" zh="清除筛选"/><Mark icon="close"/></button>
 </div>

@@ -2,32 +2,36 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../components/BaseLayout.astro';
 import FilterToolbar from '../../components/FilterToolbar.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
-import { siteMeta } from '../../data/site';
-
-const projects = await getCollection('projects');
-const tags = [...new Set(projects.flatMap((entry) => entry.data.tags))].sort();
+import Sculpture from '../../components/Sculpture.astro';
+import Mark from '../../components/Mark.astro';
+import Ticker from '../../components/Ticker.astro';
+import Pause from '../../components/Pause.astro';
+import Bi from '../../components/Bi.astro';
+import { prints, info, projects, order, url } from '../../gravity/catalog';
+const works=order(await getCollection('projects')).filter(w=>w.collection==='projects');
 ---
-
-<BaseLayout title={`Projects | ${siteMeta.name}`} description="Open-source projects and research tools.">
-	<section class="reveal pb-8 pt-3 md:pb-10 md:pt-5">
-		<p class="font-mono text-[11px] uppercase tracking-[0.24em] text-[var(--text-muted)]">Archive</p>
-		<h1 class="mt-3 text-[2.75rem] leading-[1.02] md:text-[3.8rem]">Open Source Projects</h1>
-		<p class="mt-4 max-w-3xl text-sm leading-7 text-[var(--text-muted)]">
-			Each project page combines implementation notes, intended use, and a clear status signal so the archive stays useful over time.
-		</p>
-	</section>
-
-	<section>
-		<FilterToolbar group="projects" title="Filter by topic" tags={tags} />
-		<div class="dim-list">
-			{
-				projects.map((entry) => (
-					<div data-filter-item="projects" data-tags={entry.data.tags.join('|')}>
-						<ProjectCard entry={entry} />
-					</div>
-				))
-			}
-		</div>
-	</section>
+<BaseLayout title="Projects · Ziang Liu" section="projects" accent="#5af2b9" description="Ziang Liu’s engineering projects, open-source tools and research collaborations.">
+  <section class="gallery-heading heading">
+    <div class="heading-text">
+      <Ticker><Bi en="Open source & collaborations" zh="开源与合作"/></Ticker>
+      <h1 data-kinetic><Bi en="Projects" zh="项目"/><i class="dot"></i></h1>
+    </div>
+    <div class="gallery-tools"><Pause/><FilterToolbar items={works}/></div>
+  </section>
+  <div class="prints" data-list>
+    {works.map((entry,i)=>{
+      const note=projects[entry.id];
+      return (
+        <a href={url(entry)} class="cover" data-item data-order={i} data-tags={entry.data.tags.join('|')}
+          style={'--ink:'+prints[info(entry).form][1]+';--idx:'+i} data-reveal>
+          <Sculpture entry={entry} pos={i+1}/>
+          <div class="cover-title">
+            <h2><Bi en={note?.short||entry.data.name} zh={note?.shortZh||entry.data.name}/></h2>
+            <Mark icon="arrow"/>
+          </div>
+          <p><Bi en={entry.data.summary} zh={info(entry).abstract}/></p>
+        </a>
+      );
+    })}
+  </div>
 </BaseLayout>

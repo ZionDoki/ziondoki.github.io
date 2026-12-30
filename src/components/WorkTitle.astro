@@ -1,0 +1,7 @@
+---
+import { phrases } from '../gravity/catalog';
+interface Props { en:string; zh:string }
+const {en,zh}=Astro.props;
+const units=phrases.find(line=>line.join('')===zh);
+---
+<span class="en" lang="en">{en}</span><span class="zh" lang="zh-Hans">{units?units.map(word=><span class="phrase">{word}</span>):zh}</span>

@@ -1,62 +1,11 @@
 ---
 import { getCollection, render } from 'astro:content';
-import BaseLayout from '../../components/BaseLayout.astro';
-
+import WorkPage from '../../components/WorkPage.astro';
 export async function getStaticPaths() {
-	const publications = await getCollection('publications');
-	return publications.map((entry) => ({
-		params: { slug: entry.id },
-		props: { entry },
-	}));
+  const entries = await getCollection('publications');
+  return entries.map(entry=>({params:{slug:entry.id},props:{entry}}));
 }
-
-const { entry } = Astro.props;
-const { Content } = await render(entry);
-const { data } = entry;
+const {entry}=Astro.props;
+const {Content}=await render(entry);
 ---
-
-<BaseLayout title={`${data.title} | Publications`} description={data.abstract}>
-	<article class="pb-12">
-		<a class="link-underline reveal font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--text-muted)]" href="/publications/">
-			&larr; Back to publications
-		</a>
-		<header class="reveal mt-5 max-w-5xl pb-1">
-			<p class="font-mono text-[11px] uppercase tracking-[0.24em] text-[var(--text-muted)]">{data.venue} // {data.year}</p>
-			<h1 class="mt-3 text-[2.45rem] leading-[1.04] md:text-[3.65rem]">{data.title}</h1>
-			<p class="mt-4 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
-				{data.authors.join(' // ')}
-			</p>
-			<p class="mt-5 max-w-4xl text-[15px] leading-7 text-[var(--text-muted)]">{data.abstract}</p>
-			<div class="mt-6 flex flex-wrap gap-x-5 gap-y-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--text-muted)]">
-				{data.links.paper && (
-					<a class="link-underline" href={data.links.paper} target="_blank" rel="noreferrer">
-						Paper
-					</a>
-				)}
-				{data.links.code && (
-					<a class="link-underline" href={data.links.code} target="_blank" rel="noreferrer">
-						Code
-					</a>
-				)}
-				{data.links.project && (
-					<a class="link-underline" href={data.links.project} target="_blank" rel="noreferrer">
-						Project page
-					</a>
-				)}
-			</div>
-		</header>
-
-		<div class="mt-10 grid gap-10 md:grid-cols-12">
-			<div class="prose-academic reveal md:col-span-8">
-				<Content />
-			</div>
-			<aside class="reveal border-t border-[var(--border-fine)] pt-5 md:col-span-4 md:border-l md:border-t-0 md:pl-7 md:pt-0">
-				<p class="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--text-muted)]">Citation</p>
-				<pre class="article-code mt-4 whitespace-pre-wrap"><code>{data.citation}</code></pre>
-				<a class="link-underline mt-5 inline-flex font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--text-muted)]" href="/publications.bib">
-					All publications.bib &rarr;
-				</a>
-			</aside>
-		</div>
-	</article>
-</BaseLayout>
+<WorkPage entry={entry}><Content/></WorkPage>

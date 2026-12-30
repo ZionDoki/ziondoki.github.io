@@ -1,0 +1,16 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../components/BaseLayout.astro';
+import Bi from '../../components/Bi.astro';
+import Mark from '../../components/Mark.astro';
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({data})=>!data.draft);
+  return posts.map(entry=>({params:{slug:entry.id},props:{entry}}));
+}
+const {entry}=Astro.props;
+const {Content}=await render(entry);
+---
+<BaseLayout article title={entry.data.title+' · Ziang Liu'} description={entry.data.description} section="writing" accent="#ff8743">
+  <a class="back text-link" href="/writing/"><Mark icon="arrow"/><Bi en="Writing" zh="随笔"/></a>
+  <article class="prose post"><time>{entry.data.date.toISOString().slice(0,10)}</time><h1>{entry.data.title}</h1><Content/></article>
+</BaseLayout>

@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
 const publications = defineCollection({
@@ -12,9 +13,9 @@ const publications = defineCollection({
 		tags: z.array(z.string()).default([]),
 		links: z
 			.object({
-				paper: z.string().url().optional(),
-				code: z.string().url().optional(),
-				project: z.string().url().optional(),
+				paper: z.url().optional(),
+				code: z.url().optional(),
+				project: z.url().optional(),
 			})
 			.default({}),
 		featured: z.boolean().default(false),
@@ -29,8 +30,8 @@ const projects = defineCollection({
 		summary: z.string(),
 		status: z.enum(['Active', 'Maintained', 'Research', 'Archived']),
 		tags: z.array(z.string()).default([]),
-		repo: z.string().url().optional(),
-		demo: z.string().url().optional(),
+		repo: z.url().optional(),
+		demo: z.url().optional(),
 		featured: z.boolean().default(false),
 	}),
 });
@@ -53,7 +54,7 @@ const updates = defineCollection({
 		title: z.string(),
 		date: z.coerce.date(),
 		source: z.string(),
-		url: z.string().url(),
+		url: z.url(),
 		summary: z.string(),
 		featured: z.boolean().default(false),
 	}),

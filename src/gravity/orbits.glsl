@@ -12,6 +12,7 @@ uniform float u_cut;
 uniform float u_orbit;
 uniform vec2 u_hand;
 uniform vec3 u_blue;
+uniform float u_pulse;
 out vec4 fragColor;
 
 // ORDERED_DITHER
@@ -44,7 +45,52 @@ float sections(vec3 q) {
   return min(max(v.x,v.y),0.)+length(max(v,0.))-.008;
 }
 
+#ifdef SCULPTURES
+float roundBox(vec3 q, float halfEdge, float bevel) {
+  vec3 d = abs(q)-halfEdge;
+  return length(max(d,0.)) + min(max(d.x,max(d.y,d.z)),0.) - bevel;
+}
+
+// Each work carries one moving solid from the index into its reading view.
+float sculpture(vec3 q, float which) {
+  q.xy = rotation(-.23 + .15*sin(.51*u_clock) - .29*u_hand.x) * q.xy;
+  q.yz = rotation(-.45 + .17*sin(.64*u_clock) - .36*u_hand.y) * q.yz;
+  q.xz = rotation(.59 + .46*u_clock + .38*u_hand.x) * q.xz;
+  if(which<3.5) {
+    float block=roundBox(q,.56,.115);
+    float bore=min(length(q.xy),min(length(q.yz),length(q.xz)))-.417;
+    return max(block,-bore)-.018;
+  }
+  if(which<4.5) {
+    float phi = atan(q.y,q.x);
+    float pitch = .051 * sin(20.*phi+u_clock*2.);
+    return .56*(length(vec2(length(q.xy)-.765,q.z))-.278-pitch);
+  }
+  if(which<5.5) {
+    float gap=.485+.047*sin(u_clock*1.7);
+    vec3 id=clamp(floor(q/gap+.5),-1.,1.);
+    vec3 cell=q-gap*id;
+    cell.xy=rotation(.12*sin(u_clock+id.z*2.))*cell.xy;
+    return roundBox(cell,.14,.04);
+  }
+  if(which<6.5) {
+    float middle=length(q)-.342;
+    float small=length(vec2(length(q.xy)-.60,q.z))-.088;
+    float big=length(vec2(length(q.yz)-.93,q.x))-.085;
+    return min(big,min(small,middle));
+  }
+  float offset=q.y+.19*sin(4.2*q.x+2.1*q.z+u_clock);
+  float level=clamp(floor(offset/.337+.5),-2.,2.);
+  q.y=offset-level*.337;
+  vec3 edge=abs(q)-vec3(.69,.056,.602);
+  return .61*(length(max(edge,0.)) + min(max(edge.x,max(edge.y,edge.z)),0.)-.04);
+}
+#endif
+
 float sceneSdf(vec3 v, float which) {
+#ifdef SCULPTURES
+  if (which > 2.5) return sculpture(v,which);
+#endif
   return which<1.5 ? links(v) : sections(v);
 }
 
@@ -94,6 +140,9 @@ void main(){
   float grain=u_pixelRatio*u_dot;
   vec2 grid=frag/grain;
   vec2 p=(floor(grid)+.5)*grain/radius;
+  float wave = length(p) - (1.-u_pulse)*1.54;
+  float field = u_pulse*exp(-wave*wave*13.);
+  p *= 1.-.16*field;
   float threshold=getBayerValue(grid,4);
   float sweep=.47*threshold+.53*clamp(.5+p.x*.33+.11*p.y,0.,1.);
   float which = u_cut >= 1. || sweep<u_cut ? u_scene : u_from;
@@ -109,9 +158,12 @@ void main(){
     amount=surface(p/(which<1.5?.948:.885),which,normalize(sun+vec3(-.28,.0,.18)));
   }
   vec3 ink=which<.5?u_blue:(which<1.5?vec3(.31,.958,.742):vec3(1.,.48,.197));
+  #ifdef SCULPTURES
+  if (which>2.5) ink=u_blue;
+#endif
   vec3 dye=ink*(.54+.56*smoothstep(.05,.77,amount));
   dye=mix(dye,vec3(1.),smoothstep(.75,1.,amount)*.26);
   vec3 color=dye*step(1.,amount+threshold);
   if(which<.5 && u_orbit>.5)color=traceOrbit(frag/radius,radius/u_pixelRatio,color,ink);
-  fragColor=vec4(color,1.);
+  fragColor=vec4(mix(color,ink,.68*field*step(.94,threshold+.04)),1.);
 }

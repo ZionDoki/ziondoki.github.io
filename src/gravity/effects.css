@@ -1,0 +1,36 @@
+@font-face{font-family:GravitySpace;src:url('/gravity/space.woff2') format('woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:GravityMono;src:url('/gravity/mono.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:GravityText;src:url('/gravity/inter.woff2') format('woff2');font-weight:400;font-display:swap}
+
+@view-transition {navigation:auto}
+:root{--glide:cubic-bezier(.19,.8,.18,1)}
+.gv-wordmark,.brand{view-transition-name:wordmark}
+::view-transition-group(*){animation-duration:.68s;animation-timing-function:var(--glide)}
+::view-transition-old(root){animation:exit-page .25s ease-in both}
+::view-transition-new(root){animation:enter-page .56s var(--glide) both}
+::view-transition-old(*),::view-transition-new(*){object-fit:contain}
+@keyframes exit-page{to{opacity:0;transform:translateY(-15px)}}
+@keyframes enter-page{from{opacity:0;transform:translateY(30px)}}
+@keyframes glyph{from{opacity:0;transform:translate3d(0,.62em,0) rotate(5deg);filter:blur(6px)}}
+@keyframes stamp{from{opacity:0;transform:scale(.3)}60%{transform:scale(1.23)}}
+@keyframes reveal{from{opacity:0;translate:0 22px;clip-path:inset(0 0 32% 0)}to{opacity:1;translate:0;clip-path:inset(0)}}
+@keyframes travel{from{transform:scaleX(0)}}
+@keyframes flash{0%,100%{opacity:.3}33%{opacity:1}}
+@keyframes spring{0%{transform:skew(-10deg) scaleX(1)}48%{transform:skew(18deg) scaleX(.45)}100%{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+  :root:not([data-still]) .letter{display:inline-block;animation:glyph .73s var(--glide) both;animation-delay:calc(17ms * var(--n))}
+  :root:not([data-still]) [data-kinetic] i{animation:stamp .5s .34s var(--glide) both}
+  :root:not([data-still]) :is(.gv-wordmark,.brand,.signature):hover svg{animation:spring .55s var(--glide)}
+  :root:not([data-still]) :is(.gv-kicker rect,#gv-key rect):nth-child(3n){animation:flash 2s ease-in-out infinite alternate}
+  :root:not([data-still]) :is(.gv-kicker rect,#gv-key rect):nth-child(4n-1){animation:flash 2.5s -.73s ease-in-out infinite alternate-reverse}
+  :root:not([data-still]) .gv-scale{animation:travel .88s var(--glide) both;transform-origin:left center}
+  :root:not([data-still]) .arrive{animation:reveal .74s var(--glide) backwards;animation-delay:var(--lag,0ms)}
+  :root:not([data-still]) .gv-steps button svg,:root:not([data-still]) .gv-motion svg,:root:not([data-still]) .round svg{transition:translate .27s var(--glide)}
+}
+:root[data-still] *, :root[data-still] *::before, :root[data-still] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+:root[data-still]::view-transition-group(*),:root[data-still]::view-transition-new(*),:root[data-still]::view-transition-old(*){animation-duration:.001ms}
+@media(prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  ::view-transition-group(*),::view-transition-new(*),::view-transition-old(*){animation-duration:.001ms}
+}

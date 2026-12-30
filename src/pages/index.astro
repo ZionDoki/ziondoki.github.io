@@ -1,7 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
 import { siteMeta } from '../data/site';
+import Symbols from '../components/Symbols.astro';
+import Preferences from '../components/Preferences.astro';
 import '../gravity/home.css';
+import '../gravity/effects.css';
 
 const archive = await getCollection('publications');
 const editions = [
@@ -51,23 +54,11 @@ const archiveLinks = [['/publications/', 'All publications', '全部论文'], ['
     <link rel="canonical" href={canonical.href} />
     <link rel="icon" href="/gravity/mark.svg" type="image/svg+xml" />
     <link rel="preload" href="/gravity/space.woff2" as="font" type="font/woff2" crossorigin />
-    <title>{title}</title>
+    <Preferences /><title>{title}</title>
   </head>
   <body style="margin:0;background:#000">
     <div id="gravity-home" lang="en" data-index="0" aria-label="Ziang Liu">
-      <svg class="gv-symbols" aria-hidden="true" width="0" height="0">
-        <defs>
-          <symbol id="gv-out" viewBox="0 0 16 16"><path d="M2.6 13.4 13 3M3 3h10v10" fill="none" stroke="currentColor" stroke-width="1.55"/></symbol>
-          <symbol id="gv-arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
-          <symbol id="gv-logo" viewBox="0 0 50 36">
-            <g transform="translate(25 18) skewX(-22)" stroke="currentColor" stroke-width="2" fill="none">
-              <ellipse cx="-12" rx="8.5" ry="15"/><ellipse cx="-4" rx="8.5" ry="15"/>
-              <ellipse cx="4" rx="8.5" ry="15"/><ellipse cx="12" rx="8.5" ry="15"/>
-            </g>
-          </symbol>
-          <symbol id="gv-close" viewBox="0 0 22 22"><path d="m4 4 14 14M4 18 18 4" stroke="currentColor" stroke-width="1.7" fill="none"/></symbol>
-        </defs>
-      </svg>
+      <Symbols />
       <div class="gv-page">
         <div class="gv-stage">
           <header class="gv-mast">
@@ -75,7 +66,10 @@ const archiveLinks = [['/publications/', 'All publications', '全部论文'], ['
               <svg aria-hidden="true"><use href="#gv-logo"/></svg><span>ZionDoki</span>
             </a>
             <nav class="gv-nav" aria-label="Main">
-              <a class="gv-desktop gv-text-link" href="/publications/" data-open="research" aria-haspopup="dialog"><span class="gv-en">Research</span><span class="gv-zh">研究</span></a>
+              <a class="gv-desktop gv-text-link" href="/publications/"><span class="gv-en">Publications</span><span class="gv-zh">论文</span></a>
+              {archiveLinks.slice(1).map(([path,en,zh])=>(
+                <a class="gv-desktop gv-text-link" href={path}><span class="gv-en">{en}</span><span class="gv-zh">{zh}</span></a>
+              ))}
               <a class="gv-desktop gv-text-link" href={siteMeta.repository} target="_blank" rel="noopener noreferrer">GitHub<svg aria-hidden="true"><use href="#gv-out"/></svg></a>
               <a class="gv-desktop gv-text-link" href={siteMeta.cvHref} target="_blank" rel="noopener"><span class="gv-en">CV</span><span class="gv-zh">简历</span><svg aria-hidden="true"><use href="#gv-out"/></svg></a>
               <button type="button" data-locale class="gv-lang gv-text-link" aria-label="切换到中文"><span class="gv-en" lang="zh-Hans">中文</span><span class="gv-zh" lang="en">EN</span></button>
@@ -92,8 +86,8 @@ const archiveLinks = [['/publications/', 'All publications', '全部论文'], ['
                 <span class="gv-en">Software security</span><span class="gv-zh">软件安全研究</span>
               </div>
               <h1>
-                <span class="gv-en gv-hero-name">Ziang<span class="gv-last"> Liu<i aria-hidden="true"></i></span></span>
-                <span class="gv-zh gv-cn-name">刘子昂<i aria-hidden="true"></i></span>
+                <span class="gv-en gv-hero-name" data-kinetic>Ziang<span class="gv-last"> Liu<i aria-hidden="true"></i></span></span>
+                <span class="gv-zh gv-cn-name" data-kinetic>刘子昂<i aria-hidden="true"></i></span>
               </h1>
               <p class="gv-en">Ph.D. candidate at {siteMeta.affiliation}.<br/>I study open-source licensing and<br class="gv-break"/> software supply chain security.</p>
               <p class="gv-zh">兰州大学计算机科学博士生。<br/>我研究软件供应链安全，也开发工具，<br class="gv-break"/>帮助开发者识别开源许可证冲突。</p>
@@ -116,12 +110,15 @@ const archiveLinks = [['/publications/', 'All publications', '全部论文'], ['
               <input type="range" min="0" max={editions.length-1} step="1" value="0" aria-label="Choose a paper" />
             </label>
             <div class="gv-bar">
-              <div class="gv-count" aria-hidden="true"><b>01</b><span>/</span>0{editions.length}</div>
+              <button type="button" class="gv-count" data-open="research" aria-haspopup="dialog" aria-label="Selected research" title="Selected research">
+                <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M1 1h5.5v5.5H1zm8.5 0H15v5.5H9.5zM1 9.5h5.5V15H1zm8.5 0H15V15H9.5z"/></svg>
+                <b>01</b><span>/</span>0{editions.length}
+              </button>
               <div class="gv-results" aria-live="polite" aria-atomic="true">
                 {editions.map((ed,i) => (
                   <div class="gv-item" data-work={i} hidden={i!==0}>
                     <div class="gv-caption">
-                      <a href={ed.url} class="gv-title" target="_blank" rel="noopener" aria-label={ed.full}>
+                      <a href={ed.url} class="gv-title" data-surface={ed.id} aria-label={ed.full}>
                         <span class="gv-en">{ed.name}</span><span class="gv-zh">{ed.zh}</span>
                         <svg aria-hidden="true"><use href="#gv-out"/></svg>
                       </a>
@@ -153,13 +150,13 @@ const archiveLinks = [['/publications/', 'All publications', '全部论文'], ['
                   <img alt="" src={'/gravity/'+ed.artwork+'.png'} width="1000" height="800"/>
                   <span class="gv-row-text"><b><span class="gv-en">{ed.name}</span><span class="gv-zh">{ed.zh}</span></b><small><span class="gv-en">{ed.topic}</span><span class="gv-zh">{ed.cn}</span></small></span>
                 </button>
-                <a class="gv-row-link" href={ed.url} target="_blank" rel="noopener" aria-label={ed.full}>{ed.venue}<svg aria-hidden="true"><use href="#gv-out"/></svg></a>
+                <a class="gv-row-link" href={ed.url} aria-label={ed.full}>{ed.venue}<svg aria-hidden="true"><use href="#gv-out"/></svg></a>
               </div>
             ))}
           </div>
           <nav class="gv-archive" aria-label="Archive">
             {archiveLinks.map(([path,en,zh])=>(
-              <a class="gv-text-link" href={path} target="_blank" rel="noopener"><span class="gv-en">{en}</span><span class="gv-zh">{zh}</span><svg aria-hidden="true"><use href="#gv-out"/></svg></a>
+              <a class="gv-text-link" href={path}><span class="gv-en">{en}</span><span class="gv-zh">{zh}</span><svg aria-hidden="true"><use href="#gv-out"/></svg></a>
             ))}
             <a class="gv-mobile" href={siteMeta.repository} target="_blank" rel="noopener">GitHub<svg aria-hidden="true"><use href="#gv-out"/></svg></a>
             <a class="gv-mobile" href={siteMeta.cvHref} target="_blank" rel="noopener"><span class="gv-en">CV</span><span class="gv-zh">简历</span><svg aria-hidden="true"><use href="#gv-out"/></svg></a>
@@ -185,7 +182,7 @@ const archiveLinks = [['/publications/', 'All publications', '全部论文'], ['
       </div>
     </div>
     <noscript><style>
-      #gravity-home .gv-scale input,#gravity-home .gv-steps,#gravity-home .gv-lang {display:none}
+      #gravity-home .gv-scale input,#gravity-home .gv-steps,#gravity-home .gv-lang,#gravity-home .gv-count {display:none}
       #gravity-home .gv-mobile.gv-menu {display:none}
       #gravity-home .gv-nav .gv-desktop {display:inline-flex}
       @media(max-width:650px){#gravity-home .gv-mast {flex-wrap:wrap} #gravity-home .gv-nav{flex-wrap:wrap} #gravity-home .gv-mobile.gv-menu {display:none}}
@@ -193,7 +190,12 @@ const archiveLinks = [['/publications/', 'All publications', '全部论文'], ['
     <script>
       import { start } from '../gravity/home.js';
       const home = document.getElementById('gravity-home');
-      if (home) start(home);
+      import { effects, readPreferences, savePreferences } from '../gravity/effects.js';
+      if (home) {
+        const landing = start(home, {state: readPreferences(), onChange: savePreferences});
+        effects();
+        window.addEventListener('pageshow', e=>{ if(e.persisted) landing.restore(readPreferences()); });
+      }
     </script>
   </body>
 </html>

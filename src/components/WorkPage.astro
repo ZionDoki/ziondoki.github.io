@@ -1,0 +1,113 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import WorkTitle from './WorkTitle.astro';
+import Authors from './Authors.astro';
+import Sculpture from './Sculpture.astro';
+import Ticker from './Ticker.astro';
+import Mark from './Mark.astro';
+import Bi from './Bi.astro';
+import { url, titleOf, order, info, prints, projects, two, type Work } from '../gravity/catalog';
+
+interface Props { entry:Work }
+const {entry}=Astro.props;
+const isProject=entry.collection==='projects';
+const project=entry.collection==='projects'?entry.data:null;
+const pub=entry.collection==='publications'?entry.data:null;
+const note=info(entry);
+const plate=project?projects[entry.id]:null;
+const [,accent]=prints[note.form];
+const title=titleOf(entry);
+const description=pub?.abstract||project?.summary||title;
+const named=note.featuredName;
+const short=named||title;
+const rest=named?title.slice(named.length).replace(/^: */,''):'';
+const papers=order(await getCollection('publications'));
+const tools=order(await getCollection('projects'));
+const list=isProject?tools:papers;
+const pos=list.findIndex(w=>w.id===entry.id);
+const next=list[(pos+1)%list.length];
+const nextInfo=info(next);
+const primary=project?.repo||pub?.links.paper;
+const patent=entry.id.endsWith('-patent');
+const related=isProject?papers.filter(w=>plate?.related.includes(w.id)):tools.filter(w=>w.id===note.project);
+const statusZh={Active:'活跃',Research:'研究',Maintained:'维护中',Archived:'已归档'};
+---
+<BaseLayout article title={title+' · Ziang Liu'} description={description} section={entry.collection} accent={accent}>
+  <div class="work-nav">
+    <a class="back text-link" href={'/'+entry.collection+'/'}><Mark icon="arrow"/><Bi en={isProject?'Projects':'Publications'} zh={isProject?'项目':'论文与专利'}/></a>
+    <span class="index-no">{two(pos+1)} <span>/</span> {two(list.length)}</span>
+  </div>
+  <article>
+    <header class="front">
+      <div class="front-copy">
+        <Ticker>
+          {pub?<>{pub.venue}<span class="slash">/</span>{pub.year}</>:plate?<Bi en={plate.partner} zh={plate.partnerZh}/>:<Bi en="Project" zh="项目"/>}
+        </Ticker>
+        <h1 class:list={{named:!!named||title.length<16}} data-kinetic>
+          <WorkTitle en={short} zh={named||note.zh}/>{(named||title.length<16)&&<i class="dot"></i>}
+        </h1>
+        {named && <p class="subtitle"><WorkTitle en={rest} zh={note.zh}/></p>}
+        {pub&&<Authors list={pub.authors}/>}
+        <div class="actions">
+          {primary&&<a class="pill filled" href={primary} target="_blank" rel="noopener noreferrer">
+            {project?<Bi en="Source code" zh="查看源码"/>:patent?<Bi en="Read patent" zh="查看专利"/>:<Bi en="Read paper" zh="阅读原文"/>}<Mark icon="out"/>
+          </a>}
+          {pub?.links.code&&<a class="text-link" href={pub.links.code} target="_blank" rel="noopener noreferrer"><Bi en="Code" zh="源码"/><Mark icon="out"/></a>}
+          {pub?.links.project&&<a class="text-link" href={pub.links.project} target="_blank" rel="noopener noreferrer"><Bi en="Project" zh="项目"/><Mark icon="out"/></a>}
+          {project?.demo&&<a class="text-link" href={project.demo} target="_blank" rel="noopener noreferrer"><Bi en="Demo" zh="演示"/><Mark icon="out"/></a>}
+          {pub&&<a href="#citation" class={primary?'text-link':'pill filled'}><Bi en="Cite" zh="引用"/><Mark icon="arrow"/></a>}
+          {project&&<a href="#body" class={primary?'text-link':'pill filled'}><Bi en="About the project" zh="项目介绍"/><Mark icon="arrow"/></a>}
+        </div>
+      </div>
+      <Sculpture entry={entry} pos={pos+1} detail/>
+    </header>
+    <div class="reader" id="body">
+      <aside data-reveal>
+        {project&&<div class="spec">
+          <h3><Bi en="Status" zh="类别与状态"/></h3>
+          <p><Bi en={project.status} zh={statusZh[project.status]}/></p>
+        </div>}
+        <div class="spec">
+          <h3><Bi en="Topics" zh="主题"/></h3>
+          <ul>
+            {entry.data.tags.map(t=><li><a class="text-link" href={'/'+entry.collection+'/?topic='+encodeURIComponent(t)}>{t}<Mark icon="arrow"/></a></li>)}
+          </ul>
+        </div>
+        {related.length>0&&<div class="spec">
+          <h3><Bi en={project?'Related publications':'Related project'} zh={project?'关联论文与专利':'关联项目'}/></h3>
+          {related.map(w=><a class="related" href={url(w)}><Bi en={titleOf(w)} zh={(info(w).featuredName?info(w).featuredName+' · ':'')+info(w).zh}/><Mark icon="arrow"/></a>)}
+        </div>}
+      </aside>
+      <div class="prose">
+        <div data-reveal class="abstract">
+          <h2><Bi en={isProject?'Project brief':'Abstract'} zh={isProject?'项目简介':'摘要'}/></h2>
+          <p><Bi en={description} zh={note.abstract}/></p>
+        </div>
+        <div class={note.sections.length?'en content':'content'} lang="en"><slot/></div>
+        {note.sections.length>0&&<div class="zh content" lang="zh-Hans">
+          {note.sections.map(([heading,body])=><><h2>{heading}</h2><p>{body}</p></>)}
+        </div>}
+        {pub&&<section id="citation" data-reveal>
+          <div class="cite-head">
+            <h2><Bi en="Citation" zh="引用"/></h2>
+            <button type="button" class="text-link js" data-copy="bibtex"><Mark icon="copy"/><Bi en="Copy BibTeX" zh="复制 BibTeX"/></button>
+          </div>
+          <pre><code id="bibtex">{pub.citation}</code></pre>
+          <div class="cite-foot">
+            <a href="/publications.bib" download class="text-link"><Mark icon="down"/><Bi en="All publications" zh="下载全部引用"/></a>
+            <div class="status" role="status"></div>
+          </div>
+        </section>}
+      </div>
+    </div>
+  </article>
+  <a class="next" data-reveal href={url(next)} style={'--ink:'+prints[nextInfo.form][1]}>
+    <div class="thumb" data-preview={nextInfo.form} data-color={prints[nextInfo.form][1]} aria-hidden="true" style={next.id!==entry.id?'view-transition-name:'+next.collection+'-'+next.id:''}><img src={'/gravity/'+prints[nextInfo.form][0]+'.png'} alt="" width="1000" height="800"/></div>
+    <div>
+      <div class="kicker"><Bi en={isProject?'Next project':'Next publication'} zh={isProject?'下一个项目':'下一篇'}/></div>
+      <h2><Bi en={nextInfo.featuredName||titleOf(next)} zh={nextInfo.featuredName||nextInfo.zh}/></h2>
+    </div>
+    <Mark icon="arrow"/>
+  </a>
+</BaseLayout>

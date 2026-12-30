@@ -1,0 +1,5 @@
+---
+interface Props { list: string[] }
+const { list }=Astro.props;
+---
+<p class="authors">{list.map((a,i)=><>{i>0?', ':''}{a==='Ziang Liu'?<strong>{a}</strong>:a}</>)}</p>

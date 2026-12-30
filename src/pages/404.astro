@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../components/BaseLayout.astro';
+import Bi from '../components/Bi.astro';
+import Mark from '../components/Mark.astro';
+import Pause from '../components/Pause.astro';
+---
+<BaseLayout title="Page not found · Ziang Liu" description="This page could not be found." section="missing">
+  <div class="lost">
+    <div class="lost-number" aria-hidden="true">
+      <span>4</span>
+      <div class="object" data-figure="0" data-color="#00b3ff">
+        <div class="gv-art">
+          <img class="gv-poster" src="/gravity/orbit.png" width="1000" height="800" alt=""/>
+          <div class="gv-webgl"></div>
+        </div>
+      </div>
+      <span>4</span>
+    </div>
+    <h1><Bi en="Page not found" zh="找不到这个页面"/><i class="dot"></i></h1>
+    <div class="actions">
+      <a class="pill filled" href="/"><Bi en="Back home" zh="返回首页"/><Mark icon="arrow"/></a>
+      <Pause/>
+    </div>
+  </div>
+</BaseLayout>
