@@ -1,15 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
 
-export const prints = [
-  ['orbit', '#00b3ff'],
-  ['links', '#5af2b9'],
-  ['slices', '#ff8743'],
-  ['bore', '#ff628f'],
-  ['gear', '#e8eb4d'],
-  ['blocks', '#8daaff'],
-  ['iris', '#54edf2'],
-  ['waves', '#ff8650'],
-] as const;
+export { prints, printColors } from './palette';
 export type Translation = {
   form: number;
   zh: string;

@@ -1,6 +1,16 @@
 <script is:inline>
-  try {
-    if (localStorage.getItem('ziang-lang') === 'zh-Hans') document.documentElement.lang='zh-Hans';
-    if (localStorage.getItem('ziang-motion') === 'off') document.documentElement.dataset.still='';
-  } catch {}
+  // Apply before first paint, including when a visitor follows a themed link.
+  (function () {
+    const root = document.documentElement;
+    const via = new URLSearchParams(location.search).get('theme');
+    let theme = via === 'light' || via === 'dark' ? via : '';
+    try {
+      if (localStorage.getItem('ziang-lang') === 'zh-Hans') root.lang = 'zh-Hans';
+      if (localStorage.getItem('ziang-motion') === 'off') root.dataset.still = '';
+      if (theme) localStorage.setItem('ziang-theme', theme);
+      else theme = localStorage.getItem('ziang-theme');
+    } catch {}
+    root.dataset.theme = theme === 'light' ? 'light' : 'dark';
+    if (theme === 'light') document.querySelector('meta[name="theme-color"]').content = '#ffffff';
+  })();
 </script>

@@ -3,9 +3,11 @@ import { getCollection } from 'astro:content';
 import { siteMeta } from '../data/site';
 import Symbols from '../components/Symbols.astro';
 import Preferences from '../components/Preferences.astro';
+import ThemeSwitch from '../components/ThemeSwitch.astro';
 import '../gravity/home.css';
 import '../gravity/effects.css';
 
+import '../gravity/theme.css';
 const archive = await getCollection('publications');
 const editions = [
   {
@@ -56,7 +58,7 @@ const archiveLinks = [['/publications/', 'All publications', '全部论文'], ['
     <link rel="preload" href="/gravity/space.woff2" as="font" type="font/woff2" crossorigin />
     <Preferences /><title>{title}</title>
   </head>
-  <body style="margin:0;background:#000">
+  <body style="margin:0">
     <div id="gravity-home" lang="en" data-index="0" aria-label="Ziang Liu">
       <Symbols />
       <div class="gv-page">
@@ -72,7 +74,7 @@ const archiveLinks = [['/publications/', 'All publications', '全部论文'], ['
               ))}
               <a class="gv-desktop gv-text-link" href={siteMeta.repository} target="_blank" rel="noopener noreferrer">GitHub<svg aria-hidden="true"><use href="#gv-out"/></svg></a>
               <a class="gv-desktop gv-text-link" href={siteMeta.cvHref} target="_blank" rel="noopener"><span class="gv-en">CV</span><span class="gv-zh">简历</span><svg aria-hidden="true"><use href="#gv-out"/></svg></a>
-              <button type="button" data-locale class="gv-lang gv-text-link" aria-label="切换到中文"><span class="gv-en" lang="zh-Hans">中文</span><span class="gv-zh" lang="en">EN</span></button>
+              <ThemeSwitch><button type="button" data-locale class="gv-lang gv-text-link" aria-label="切换到中文"><span class="gv-en" lang="zh-Hans">中文</span><span class="gv-zh" lang="en">EN</span></button></ThemeSwitch>
               <a class="gv-contact" data-open="contact" href={'mailto:'+siteMeta.email} aria-haspopup="dialog"><span class="gv-en">Contact</span><span class="gv-zh">联系我</span><svg aria-hidden="true"><use href="#gv-out"/></svg></a>
               <a class="gv-menu gv-mobile" data-open="research" href="/publications/" aria-label="Research and navigation" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 26 20"><path d="M1 6h24M1 14h24" stroke="currentColor" stroke-width="1.6"/></svg></a>
             </nav>

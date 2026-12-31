@@ -1,5 +1,5 @@
 ---
-import { prints, projects, info, two, type Work } from '../gravity/catalog';
+import { printColors, prints, projects, info, two, type Work } from '../gravity/catalog';
 import Bi from './Bi.astro';
 import Pause from './Pause.astro';
 interface Props { entry:Work; pos:number; detail?:boolean }
@@ -9,7 +9,7 @@ const [stem,accent]=prints[index];
 const isProject=entry.collection==='projects';
 const note=isProject?projects[entry.id]:null;
 ---
-<div class:list={['object',{print:isProject}]} style={'--ink:'+accent+';view-transition-name:'+entry.collection+'-'+entry.id} data-figure={index} data-color={accent}>
+<div class:list={['object',{print:isProject}]} style={printColors(index)+';view-transition-name:'+entry.collection+'-'+entry.id} data-figure={index} data-color={accent}>
   <div class="gv-art" aria-hidden="true">
     <img class="gv-poster" src={'/gravity/'+stem+'.png'} alt="" width="1000" height="800"/>
     <div class="gv-webgl"></div>

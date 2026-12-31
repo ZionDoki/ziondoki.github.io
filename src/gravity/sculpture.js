@@ -1,5 +1,6 @@
 import { ShaderMount, ditheringFragmentShader } from '@paper-design/shaders';
 import source from './orbits.glsl?raw';
+import { prints } from './palette';
 
 const bound = (n, low, high) => Math.max(low, Math.min(n, high));
 const rgb = (hex) =>
@@ -7,6 +8,7 @@ const rgb = (hex) =>
     .slice(1)
     .match(/../g)
     .map((v) => parseInt(v, 16) / 255);
+const pigments = prints.map(([, , , ink]) => rgb(ink));
 const pausePath = 'M5 4h3.5v12H5zM11.5 4H15v12h-3.5z';
 const playPath = 'M6 3.5L16.5 10 6 16.5Z';
 
@@ -32,6 +34,9 @@ export function makeScene(root, settings, state, reduced) {
   const params = () => ({
     u_clock: now,
     u_pulse: pulse,
+    u_paper: Number(document.documentElement.dataset.theme === 'light'),
+    u_pigment: pigments[state.index],
+    u_previous: pigments[from],
     u_dot: settings.grain,
     u_scene: state.index,
     u_from: from,
@@ -106,7 +111,7 @@ export function makeScene(root, settings, state, reduced) {
   function update(old) {
     if (Number.isInteger(old) && old !== state.index) {
       from = old;
-      cut = reduced.matches || covered ? 1 : 0;
+      cut = reduced.matches || !state.playing || covered ? 1 : 0;
     }
     button?.setAttribute(
       'aria-label',
@@ -155,6 +160,10 @@ export function makeScene(root, settings, state, reduced) {
     };
     box.addEventListener('pointerleave', center);
     box.addEventListener('pointercancel', center);
+    window.addEventListener('ziang:theme', () => {
+      // Also repaint paused canvases before the transition takes its snapshot.
+      if (visible()) mount.setUniforms(params());
+    });
     document.addEventListener('visibilitychange', () => update());
     window.addEventListener('pagehide', (e) => {
       if (!e.persisted) {

@@ -7,7 +7,7 @@ import Sculpture from './Sculpture.astro';
 import Ticker from './Ticker.astro';
 import Mark from './Mark.astro';
 import Bi from './Bi.astro';
-import { url, titleOf, order, info, prints, projects, two, type Work } from '../gravity/catalog';
+import { printColors, url, titleOf, order, info, prints, projects, two, type Work } from '../gravity/catalog';
 
 interface Props { entry:Work }
 const {entry}=Astro.props;
@@ -102,7 +102,7 @@ const statusZh={Active:'活跃',Research:'研究',Maintained:'维护中',Archive
       </div>
     </div>
   </article>
-  <a class="next" data-reveal href={url(next)} style={'--ink:'+prints[nextInfo.form][1]}>
+  <a class="next" data-reveal href={url(next)} style={printColors(nextInfo.form)}>
     <div class="thumb" data-preview={nextInfo.form} data-color={prints[nextInfo.form][1]} aria-hidden="true" style={next.id!==entry.id?'view-transition-name:'+next.collection+'-'+next.id:''}><img src={'/gravity/'+prints[nextInfo.form][0]+'.png'} alt="" width="1000" height="800"/></div>
     <div>
       <div class="kicker"><Bi en={isProject?'Next project':'Next publication'} zh={isProject?'下一个项目':'下一篇'}/></div>

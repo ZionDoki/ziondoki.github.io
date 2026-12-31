@@ -7,7 +7,7 @@ import Mark from '../../components/Mark.astro';
 import Ticker from '../../components/Ticker.astro';
 import Pause from '../../components/Pause.astro';
 import Bi from '../../components/Bi.astro';
-import { prints, info, projects, order, url } from '../../gravity/catalog';
+import { printColors, info, projects, order, url } from '../../gravity/catalog';
 const works=order(await getCollection('projects')).filter(w=>w.collection==='projects');
 ---
 <BaseLayout title="Projects · Ziang Liu" section="projects" accent="#5af2b9" description="Ziang Liu’s engineering projects, open-source tools and research collaborations.">
@@ -23,7 +23,7 @@ const works=order(await getCollection('projects')).filter(w=>w.collection==='pro
       const note=projects[entry.id];
       return (
         <a href={url(entry)} class="cover" data-item data-order={i} data-tags={entry.data.tags.join('|')}
-          style={'--ink:'+prints[info(entry).form][1]+';--idx:'+i} data-reveal>
+          style={printColors(info(entry).form)} data-reveal>
           <Sculpture entry={entry} pos={i+1}/>
           <div class="cover-title">
             <h2><Bi en={note?.short||entry.data.name} zh={note?.shortZh||entry.data.name}/></h2>

@@ -13,6 +13,9 @@ uniform float u_orbit;
 uniform vec2 u_hand;
 uniform vec3 u_blue;
 uniform float u_pulse;
+uniform float u_paper;
+uniform vec3 u_pigment;
+uniform vec3 u_previous;
 out vec4 fragColor;
 
 // ORDERED_DITHER
@@ -126,6 +129,14 @@ vec3 traceOrbit(vec2 p,float px,vec3 color,vec3 ink){
   float sweep=-.47-.357*u_clock+.53*u_hand.x;
   float radius=clamp(px*.024,3.3,6.6);
   float spot=length(pt-axes*vec2(cos(sweep),sin(sweep)))*px;
+  if(u_paper>.5){
+    // An etched white clearance around the front arc keeps it visible in shadow.
+    vec3 thread=mix(ink,vec3(.025,.042,.105),.1+.62*front);
+    color=mix(color,vec3(1.),front*(1.-smoothstep(1.,2.7,gap)));
+    color=mix(color,thread,line*(.49+.47*front));
+    color=mix(color,vec3(1.),1.-smoothstep(radius+1.,radius+2.4,spot));
+    return mix(color,vec3(.02,.04,.1),1.-smoothstep(radius-.5,radius+.5,spot));
+  }
   vec3 thread=mix(ink,vec3(1.),.18+.49*front);
   color*=mix(1.,.07,front*(1.-smoothstep(1.,2.8,gap)));
   color=mix(color,thread,line*(.47+.47*front));
@@ -164,6 +175,16 @@ void main(){
   vec3 dye=ink*(.54+.56*smoothstep(.05,.77,amount));
   dye=mix(dye,vec3(1.),smoothstep(.75,1.,amount)*.26);
   vec3 color=dye*step(1.,amount+threshold);
+  if(u_paper>.5){
+    // On paper the shadows carry ink. Empty space is white, even for the
+    // punched and interlocking shapes with large gaps inside the silhouette.
+    ink=u_cut>=1. || sweep<u_cut ? u_pigment : u_previous;
+    float density=.982-.83*amount;
+    float shade=smoothstep(.09,.86,amount);
+    vec3 pigment=mix(ink*(.79+.25*shade),vec3(1.),.23*shade*shade);
+    float hit=step(.001,amount)*step(1.,density+threshold);
+    color=mix(vec3(1.),pigment,hit);
+  }
   if(which<.5 && u_orbit>.5)color=traceOrbit(frag/radius,radius/u_pixelRatio,color,ink);
   fragColor=vec4(mix(color,ink,.68*field*step(.94,threshold+.04)),1.);
 }

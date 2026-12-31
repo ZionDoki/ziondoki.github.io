@@ -3,10 +3,13 @@ import { siteMeta as me } from '../data/site';
 import Bi from './Bi.astro';
 import Symbols from './Symbols.astro';
 import Preferences from './Preferences.astro';
+import ThemeSwitch from './ThemeSwitch.astro';
 import Mark from './Mark.astro';
 import MotionScript from './MotionScript.astro';
 import '../gravity/effects.css';
 import '../gravity/archive.css';
+import '../gravity/theme.css';
+import { themeColors } from '../gravity/palette';
 interface Props {
   title:string; description:string; section:string; accent?:string; article?:boolean;
 }
@@ -15,7 +18,7 @@ const canonical = new URL(section==='missing'?'/404.html':Astro.url.pathname, As
 const nav=[['publications','Publications','论文'],['projects','Projects','项目'],['writing','Writing','随笔']];
 ---
 <!doctype html>
-<html lang="en" style={'--tone:'+accent}>
+<html lang="en" style={themeColors(accent)}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -48,7 +51,7 @@ const nav=[['publications','Publications','论文'],['projects','Projects','项�
           ))}
           <a class="desktop text-link" href={me.repository} target="_blank" rel="noopener noreferrer">GitHub<Mark icon="out"/></a>
           <a class="desktop text-link" href={me.cvHref} target="_blank" rel="noopener"><Bi en="CV" zh="简历"/><Mark icon="out"/></a>
-          <button data-language class="text-link js"><span class="en" lang="zh-Hans">中文</span><span class="zh" lang="en">EN</span></button>
+          <ThemeSwitch><button data-language class="text-link js"><span class="en" lang="zh-Hans">中文</span><span class="zh" lang="en">EN</span></button></ThemeSwitch>
           <a class="pill" href={'mailto:'+me.email} data-dialog="contact" aria-haspopup="dialog"><Bi en="Contact" zh="联系我"/><Mark icon="out"/></a>
           <button class="menu mobile js" data-dialog="menu" aria-label="Menu" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 26 20"><path d="M1 6h24M1 14h24" stroke="currentColor" stroke-width="1.6"/></svg></button>
         </nav>

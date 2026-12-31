@@ -6,6 +6,7 @@ export function makeLines(canvas, state, reduced) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return { update() {}, cover() {} };
   const ink = canvas.dataset.lines === 'ink';
+  let paper = document.documentElement.dataset.theme === 'light';
   const reset = document.querySelector('[data-redraw]');
   let w = 0,
     h = 0,
@@ -40,11 +41,11 @@ export function makeLines(canvas, state, reduced) {
     const twist = 0.85 * sin(0.82 * t) + 1.2 * x;
     const gap = shock * 0.15;
     ctx.lineWidth = Math.max(0.68, w / 820);
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = paper ? 'source-over' : 'lighter';
     for (let j = 0; j <= count; j++) {
       const k = j / count,
         a = k - 0.5;
-      ctx.strokeStyle = j % 9 === 0 ? '#65ceff' : '#009bfa';
+      ctx.strokeStyle = paper ? (j % 9 === 0 ? '#06399e' : '#154aff') : j % 9 === 0 ? '#65ceff' : '#009bfa';
       ctx.globalAlpha = 0.47 + 0.34 * (0.5 + 0.5 * cos(t - k * tau));
       ctx.beginPath();
       for (let i = 0; i <= 184; i++) {
@@ -75,11 +76,17 @@ export function makeLines(canvas, state, reduced) {
       roll = sin(rot);
     const c = cos(tilt),
       s = sin(tilt);
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = paper ? 'source-over' : 'lighter';
     for (let j = 0; j < count; j++) {
       const a = (j / count) * tau;
       ctx.lineWidth = (j % 9 === 0 ? 1.35 : 0.82) * Math.min(1.27, w / 550 + 0.29);
-      ctx.strokeStyle = j % 13 === 0 ? '#ffad6c' : '#ff6525';
+      ctx.strokeStyle = paper
+        ? j % 13 === 0
+          ? '#b82600'
+          : '#f2420a'
+        : j % 13 === 0
+          ? '#ffad6c'
+          : '#ff6525';
       ctx.globalAlpha = 0.42 + 0.27 * cos(a + 0.56 * t);
       ctx.beginPath();
       for (let n = 0; n <= 320; n++) {
@@ -100,7 +107,7 @@ export function makeLines(canvas, state, reduced) {
     }
   }
   function drawing(t) {
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = paper ? 'source-over' : 'lighter';
     const trail = Math.min(w, h) * 0.068;
     const size = stroke.length;
     const coords = stroke.map(([px, py], i) => {
@@ -114,7 +121,7 @@ export function makeLines(canvas, state, reduced) {
         phi = l * tau;
       ctx.beginPath();
       ctx.lineWidth = 0.85;
-      ctx.strokeStyle = j % 8 === 0 ? '#ffc485' : '#ff6525';
+      ctx.strokeStyle = paper ? (j % 8 === 0 ? '#be2905' : '#f2420a') : j % 8 === 0 ? '#ffc485' : '#ff6525';
       ctx.globalAlpha = 0.55;
       for (const [px, py, dir, u] of coords) {
         const theta = phi + u * 8 + 0.65 * t;
@@ -216,6 +223,10 @@ export function makeLines(canvas, state, reduced) {
           { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' },
         );
     };
+  window.addEventListener('ziang:theme', () => {
+    paper = document.documentElement.dataset.theme === 'light';
+    if (visible && w && h) paint();
+  });
   new ResizeObserver(size).observe(canvas);
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;

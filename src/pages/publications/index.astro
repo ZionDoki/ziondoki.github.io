@@ -7,7 +7,7 @@ import Mark from '../../components/Mark.astro';
 import Ticker from '../../components/Ticker.astro';
 import Pause from '../../components/Pause.astro';
 import Bi from '../../components/Bi.astro';
-import { prints, info, order, url } from '../../gravity/catalog';
+import { printColors, prints, info, order, url } from '../../gravity/catalog';
 const works=order(await getCollection('publications')).filter(w=>w.collection==='publications');
 const years=works.at(-1)?.data.year+' — '+works[0]?.data.year;
 ---
@@ -31,7 +31,7 @@ const years=works.at(-1)?.data.year+' — '+works[0]?.data.year;
       const [stem,color]=prints[note.form];
       const zh=(note.featuredName?note.featuredName+' · ':'')+note.zh;
       return (
-        <a class="record" data-item data-reveal data-order={i} href={url(entry)} style={'--ink:'+color}
+        <a class="record" data-item data-reveal data-order={i} href={url(entry)} style={printColors(note.form)}
           data-keywords={[title,zh,year,venue,...authors,...tags].join(' ')} data-tags={tags.join('|')}>
           <span class="year">{year}</span>
           <div class="thumb" data-preview={note.form} data-color={color} style={'view-transition-name:publications-'+entry.id}>

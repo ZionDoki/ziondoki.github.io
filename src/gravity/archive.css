@@ -1,17 +1,17 @@
 :root{
-  --base:#b7b9bf;--dim:#92959c;--rule:#333538;--white:#f8f9fa;
+  --base:var(--body-ink);--dim:var(--fine-ink);--rule:var(--line);--white:var(--text-ink);
   --display:GravitySpace,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
   --mono:GravityMono,"PingFang SC","Microsoft YaHei",monospace;
   --text:GravityText,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
   --edge:5.4vw;--unit:min(1vw,20px);
-  color-scheme:dark;background:#000;color:var(--white);
+  background:var(--paper);color:var(--white);
   font:400 16px/1.48 var(--text);scroll-behavior:smooth;scroll-padding-top:30px;
   -webkit-font-smoothing:antialiased;
 }
 *,:before,:after{box-sizing:border-box}
 body,h1,h2,h3,p,ul,pre{margin:0;padding:0}
 [hidden],html[lang=en] .zh,html[lang=zh-Hans] .en{display:none!important}
-::selection{background:var(--tone);color:#000}
+::selection{background:var(--tone);color:var(--paper)}
 a,button,select,input{font:inherit;letter-spacing:inherit;color:inherit;border:0;padding:0;margin:0;border-radius:0;background:none;text-decoration:none;touch-action:manipulation}
 a,button,select{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button{appearance:none}
@@ -37,7 +37,7 @@ main{flex:1;min-width:0}
 .text-link::before{content:"";position:absolute;left:0;right:0;height:1px;bottom:calc(50% - .85em);background:currentColor;transform-origin:right;transform:scaleX(0);transition:transform .38s var(--glide)}
 [aria-current]{color:var(--tone)}
 .mast [aria-current]::before{transform:scaleX(1)}
-.pill,.round{border:1px solid #707278;border-radius:99em;flex:none;gap:.61em;transition:color .33s,background-color .33s,border-color .33s}
+.pill,.round{border:1px solid var(--edge-ink);border-radius:99em;flex:none;gap:.61em;transition:color .33s,background-color .33s,border-color .33s}
 .pill,.mast .pill{min-height:clamp(42px,3.54vw,69px);padding:0 1.27em}
 .round{width:clamp(42px,3.35vw,64px);aspect-ratio:1;border-color:#494b50}
 .round svg{width:42%;height:42%}
@@ -52,7 +52,7 @@ main{flex:1;min-width:0}
 body:has(dialog[open]){overflow:hidden}
 dialog{width:min(92vw,680px);padding:clamp(22px,4vw,56px);color:inherit;background:#060708;border:1px solid #393b3d}
 dialog[open]{animation:reveal .42s var(--glide)}
-dialog::backdrop{background:#000c;backdrop-filter:blur(12px)}
+dialog::backdrop{background:var(--glass);backdrop-filter:blur(12px)}
 .dialog-head>.icon{font-size:44px;color:var(--tone)}
 #menu nav{display:grid;margin-block:5vh}
 #menu nav a{justify-content:space-between;font:500 clamp(35px,10vw,64px)/1.6 var(--display);letter-spacing:-.055em;border-bottom:1px solid var(--rule)}
@@ -93,7 +93,7 @@ html[lang=zh-Hans] .heading h1{font-size:calc(8.35*var(--unit));line-height:1.2;
 .signal canvas,.paper canvas{position:absolute;inset:0;width:100%;height:100%}
 .signal canvas{cursor:crosshair;mask-image:linear-gradient(to right,transparent,#000 14%,#000 91%,transparent);animation:plot 1.2s var(--glide) backwards}
 @keyframes plot{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-.signal .round,.object .round{position:absolute;bottom:4%;right:0;background:#000c}
+.signal .round,.object .round{position:absolute;bottom:4%;right:0;background:var(--glass)}
 .signal .round{bottom:1.3%}
 .toolbar,.tools,.search,.choose,.sort,.gallery-tools,.none{display:flex;align-items:center}
 .toolbar{justify-content:space-between;gap:2vw;font:500 clamp(14px,1.23vw,22px)/1.25 var(--display);letter-spacing:-.02em}
@@ -119,7 +119,7 @@ html[lang=zh-Hans] .heading h1{font-size:calc(8.35*var(--unit));line-height:1.2;
 .year,.venue{color:var(--base);letter-spacing:.02em}
 .year{font-size:clamp(14px,1.25vw,21px)}
 .venue{text-align:right;font-size:clamp(11px,1vw,17px);color:#d1d3d7;text-wrap:balance}
-.thumb{aspect-ratio:1.25;background:#000;position:relative;display:grid;align-items:center}
+.thumb{aspect-ratio:1.25;background:var(--paper);position:relative;display:grid;align-items:center}
 .thumb img{width:100%;height:auto;transition:transform .7s var(--glide)}
 .record-copy h2,.posts h2{font-size:clamp(20px,2vw,38px);line-height:1.16;letter-spacing:-.043em;text-wrap:pretty}
 .record-copy h2,.cover-title h2,.next h2,.record>.icon,.next>.icon,.cover-title .icon,.related .icon,.actions .icon,.year,.back .icon,.text-link .icon{transition:color .4s,transform .5s var(--glide)}
@@ -140,7 +140,7 @@ html[lang=zh-Hans] :is(.record-copy h2,.cover-title h2,.next h2){line-height:1.3
 .cover-title h2{font-size:clamp(20px,2.53vw,48px);line-height:1.05;letter-spacing:-.057em}
 .cover-title .icon{width:clamp(20px,2.1vw,42px);margin-top:.18em;transform:rotate(-45deg)}
 .cover>p{max-width:42ch;margin-top:.86em;color:var(--base);font-size:clamp(14px,1.12vw,21px)}
-.object{position:relative;width:100%;aspect-ratio:1.23;isolation:isolate;container-type:inline-size;background:#000;user-select:none}
+.object{position:relative;width:100%;aspect-ratio:1.23;isolation:isolate;container-type:inline-size;background:var(--paper);user-select:none}
 .object .gv-art,.object .gv-poster,.object .gv-webgl,.object canvas{display:block;position:absolute;width:100%;height:100%;inset:0}
 .object .gv-webgl{isolation:isolate}
 .object .gv-poster{object-fit:contain}
@@ -208,7 +208,7 @@ html[lang=zh-Hans] .front .subtitle{letter-spacing:-.02em;line-height:1.45}
 .actions{display:flex;align-items:center;gap:1.8em;flex-wrap:wrap;margin-top:clamp(24px,2.6vw,53px)}
 .actions .icon{width:1em;height:1em}
 .actions [href^="#"] .icon{rotate:90deg}
-.filled{background:var(--tone);border-color:var(--tone);color:#030407}
+.filled{background:var(--tone);border-color:var(--tone);color:var(--solid-label)}
 .front .print{width:86%;justify-self:end;cursor:crosshair}
 .reader{border-top:1px solid var(--rule);padding:calc(4.8*var(--unit)) 0 0;display:grid;grid-template-columns:25% minmax(0,1fr);gap:8%;align-items:start}
 .spec+.spec{margin-top:clamp(30px,3vw,62px)}
@@ -245,7 +245,7 @@ html[lang=zh-Hans] .prose :is(h2,p){letter-spacing:0;line-height:1.85}
 
 @media(hover:hover){
   .text-link:hover::before{transform:scaleX(1);transform-origin:left}
-  :is(.round,.pill):hover{color:#000;background:#fff;border-color:#fff}
+  :is(.round,.pill):hover{color:var(--paper);background:var(--text-ink);border-color:var(--text-ink)}
   .record:hover::after{transform:scaleX(1);transform-origin:left}
   .record:hover :is(h2,.year),.cover:hover :is(h2,.cover-title .icon),.next:hover :is(h2,.icon){color:var(--ink)}
   :is(.record,.next):hover .thumb img{transform:rotate(-7deg) scale(1.137)}
@@ -404,3 +404,28 @@ html[lang=zh-Hans] .prose :is(h2,p){letter-spacing:0;line-height:1.85}
 .lost-number span:last-child{animation-delay:.12s}
 .lost h1{font-size:clamp(29px,4vw,78px);margin-top:.75em}
 .lost .actions{justify-content:center;gap:1em}
+
+/* Bright edition */
+:root[data-theme=light] dialog{background:var(--paper);border-color:var(--line);box-shadow:0 18px 90px #0c12230f}
+:root[data-theme=light] dialog::backdrop{background:#e9ecf480}
+:root[data-theme=light] .round:not(.print .round):not(:hover){border-color:#a1a5af}
+:root[data-theme=light] .venue{color:var(--fine-ink)}
+:root[data-theme=light] .search input::placeholder{color:var(--fine-ink)}
+:root[data-theme=light] .choose option{color:var(--text-ink);background:var(--paper)}
+:root[data-theme=light] .record:not(:hover)>.icon{color:#626774}
+:root[data-theme=light] .authors{color:#565962}
+:root[data-theme=light] .authors strong{color:var(--text-ink);border-color:#8c8f98}
+:root[data-theme=light] .print{
+  background:color-mix(in srgb,var(--pigment) 10%,white);
+  color:var(--ink)
+}
+:root[data-theme=light] .print .gv-art{filter:none}
+:root[data-theme=light] .print .cross{color:var(--ink)}
+:root[data-theme=light] .edition{background-color:var(--ink);background-image:none;mask-image:repeating-linear-gradient(90deg,#000 0 1px,transparent 1px 4px,#000 4px 6px,transparent 6px 8px,#000 8px 9px,transparent 9px 11px)}
+:root[data-theme=light] .print .round{border-color:var(--ink);color:var(--ink)}
+:root[data-theme=light] .print .round:hover{background:var(--ink);color:var(--paper)}
+:root[data-theme=light] .front .subtitle{color:#282a31}
+:root[data-theme=light] .prose{color:#383b43}
+:root[data-theme=light] .prose :is(h2,p code,li code){color:var(--text-ink)}
+:root[data-theme=light] .abstract p{color:#24262e}
+:root[data-theme=light] #citation pre{color:#333742}

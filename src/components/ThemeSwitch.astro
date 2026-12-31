@@ -1,0 +1,19 @@
+<div class="preferences">
+  <button type="button" class="theme-switch" aria-label="Switch to light mode" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g class="solar">
+        <circle cx="12" cy="12" r="4.55"/>
+        <path d="M12 1.6v2.25M12 20.15v2.25M1.6 12h2.25m16.3 0h2.25M4.65 4.65l1.6 1.6m11.5 11.5 1.6 1.6m0-14.7-1.6 1.6m-11.5 11.5-1.6 1.6"/>
+      </g>
+      <g class="lunar">
+        <path d="M20.95 14.25A9.32 9.32 0 0 1 9.77 3.05 9.17 9.17 0 1 0 20.95 14.25Z"/>
+        <path d="M16.6 3.75V8.3M14.33 6.02h4.55"/>
+      </g>
+    </svg>
+  </button>
+  <slot/>
+</div>
+<script>
+  import { wireTheme } from '../gravity/theme.js';
+  wireTheme();
+</script>

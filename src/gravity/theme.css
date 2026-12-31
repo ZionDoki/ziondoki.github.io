@@ -1,0 +1,76 @@
+:root{
+  --paper:#000;--text-ink:#f8f9fa;--glass:#000c;--edge-ink:#707278;
+  --body-ink:#b7b9bf;--fine-ink:#92959c;--line:#333538;
+  --tone:var(--night,#00b3ff);--solid-label:#030407;
+  color-scheme:dark;background:var(--paper);color:var(--text-ink)
+}
+:root[data-theme=light]{
+  --paper:#fff;--text-ink:#101114;--glass:#fffe;--edge-ink:#8a8d96;
+  --body-ink:#454953;--fine-ink:#616570;--line:#d3d5dc;
+  --tone:var(--day,#1246d8);--solid-label:#fff;
+  color-scheme:light
+}
+:where(.record,.next,.cover,.print){--ink:var(--neon)}
+:root[data-theme=light] :where(.record,.next,.cover,.print){--ink:var(--dye)}
+.preferences{display:flex;align-items:center;gap:clamp(9px,1.36vw,25px)}
+#gravity-home .theme-switch,.mast .theme-switch{
+  position:relative;width:max(34px,1.9em);min-height:44px;justify-content:center;
+  color:inherit;flex-shrink:0;transition:color .24s
+}
+#gravity-home .theme-switch svg,.mast .theme-switch svg{width:clamp(21px,1.27em,32px);height:auto}
+.theme-switch svg g{transform-origin:center;transition:transform .48s var(--glide),opacity .2s}
+:root:not([data-theme=light]) .lunar,:root[data-theme=light] .solar{opacity:0;transform:rotate(-78deg) scale(.2)}
+@media(hover:hover){
+  #gravity-home .theme-switch:hover,.mast .theme-switch:hover{color:var(--tone)}
+  .theme-switch:hover .solar{rotate:45deg}
+  .theme-switch:hover .lunar{rotate:-14deg}
+  .theme-switch svg g{transition:rotate .48s var(--glide),transform .48s var(--glide),opacity .2s}
+}
+@media(max-width:850px){
+  .preferences{gap:5px}
+}
+@media(max-width:679px){
+  .preferences{gap:0}
+  .mast .theme-switch,#gravity-home .theme-switch{width:38px}
+}
+@media(max-width:460px){
+  :root .mast nav,:root #gravity-home .gv-nav{gap:1.5vw}
+  :root .mast nav .pill,:root #gravity-home .gv-nav .gv-contact{padding-inline:.9em}
+  :root .mast nav .menu,:root #gravity-home .gv-nav .gv-menu{width:40px}
+  .mast nav [data-language],#gravity-home .gv-nav .gv-lang{width:39px}
+}
+@media(max-width:370px){
+  :root .mast nav,:root #gravity-home .gv-nav{gap:.8vw}
+  .mast nav [data-language],#gravity-home .gv-nav .gv-lang{width:33px}
+  .mast .theme-switch,#gravity-home .theme-switch{width:32px}
+  :root .mast nav .pill,:root #gravity-home .gv-nav .gv-contact{padding-inline:.74em}
+  :root .mast nav .menu,:root #gravity-home .gv-nav .gv-menu{width:38px}
+  .mast .theme-switch svg,#gravity-home .theme-switch svg{width:19px}
+}
+@media(max-width:334px){
+  .mast nav .pill .icon,#gravity-home .gv-nav .gv-contact svg{display:none}
+}
+
+/* Freeze the entire old page into a single surface for the circular reveal.
+   Shared-element transitions are still used for navigation between pages. */
+:root[data-eclipse] body *{view-transition-name:none!important;transition:none!important}
+:root[data-eclipse]::view-transition-group(root){animation:none}
+:root[data-eclipse]::view-transition-old(root),:root[data-eclipse]::view-transition-new(root){
+  mix-blend-mode:normal;animation:none;opacity:1
+}
+:root[data-eclipse]::view-transition-new(root){animation:eclipse .68s cubic-bezier(.55,0,.12,1) both}
+@keyframes eclipse{
+  from{clip-path:circle(0 at var(--origin))}
+  to{clip-path:circle(var(--reach) at var(--origin))}
+}
+.gv-poster:not([hidden])+.gv-webgl{visibility:hidden}
+
+/* Matching stills for the archive, the initial paint and WebGL fallback. */
+:root[data-theme=light] img[src$="/gravity/orbit.png"]{content:url("/gravity/white/orbit.png")}
+:root[data-theme=light] img[src$="/gravity/links.png"]{content:url("/gravity/white/links.png")}
+:root[data-theme=light] img[src$="/gravity/slices.png"]{content:url("/gravity/white/slices.png")}
+:root[data-theme=light] img[src$="/gravity/bore.png"]{content:url("/gravity/white/bore.png")}
+:root[data-theme=light] img[src$="/gravity/gear.png"]{content:url("/gravity/white/gear.png")}
+:root[data-theme=light] img[src$="/gravity/blocks.png"]{content:url("/gravity/white/blocks.png")}
+:root[data-theme=light] img[src$="/gravity/iris.png"]{content:url("/gravity/white/iris.png")}
+:root[data-theme=light] img[src$="/gravity/waves.png"]{content:url("/gravity/white/waves.png")}
