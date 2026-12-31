@@ -5,6 +5,8 @@ precision highp float;
 uniform mediump vec2 u_resolution;
 uniform mediump float u_pixelRatio;
 uniform float u_clock;
+// Bass, beat and piano attack, touch pressure, vertical position.
+uniform vec4 u_score;
 uniform float u_dot;
 uniform float u_scene;
 uniform float u_from;
@@ -39,7 +41,7 @@ float links(vec3 q) {
 float sections(vec3 q) {
   q.xy = rotation(-.49 - .18*sin(u_clock*.39) - .31*u_hand.x) * q.xy;
   q.yz = rotation(-.16 + .062*cos(u_clock*.45) - .15*u_hand.y) * q.yz;
-  float gap = .100+.022*sin(u_clock*.67);
+  float gap = .095+.022*sin(u_clock*.67)+.042*u_score.x+.027*u_score.z;
   float slice = clamp(floor(q.y/(.242+gap)+.5),-3.,3.);
   q.x += .066*sin(u_clock*.72+slice*.84);
   float y = abs(q.y - slice*(.242+gap)) - .106;
@@ -117,17 +119,18 @@ float surface(vec2 p,float which,vec3 sun) {
 
 // One occluded ellipse, in continuous space over the much coarser light grid.
 vec3 traceOrbit(vec2 p,float px,vec3 color,vec3 ink){
-  float turn=.384+.055*sin(.36*u_clock)+.23*u_hand.x;
+  float turn=.384+.36*u_score.z*(u_score.w-.5)+.055*sin(.36*u_clock)+.23*u_hand.x;
   vec2 pt=rotation(-turn)*p;
   if(pt.y>0. && dot(p,p)<1.)return color;
   vec2 axes=vec2(1.342,.352+.056*cos(.33*u_clock)+.108*u_hand.y);
+  axes.y+=.046*u_score.x;
   vec2 t=pt/axes;
   float dist=(length(t)-1.)/max(.02,length(normalize(t+vec2(.00001))/axes));
   float gap=abs(dist)*px;
   float front=smoothstep(-.22,.22,-pt.y);
   float line=1.-smoothstep(.18,1.09,gap);
   float sweep=-.47-.357*u_clock+.53*u_hand.x;
-  float radius=clamp(px*.024,3.3,6.6);
+  float radius=clamp(px*.024,3.3,6.6)*(1.+.22*u_score.y);
   float spot=length(pt-axes*vec2(cos(sweep),sin(sweep)))*px;
   if(u_paper>.5){
     // An etched white clearance around the front arc keeps it visible in shadow.
@@ -151,6 +154,7 @@ void main(){
   float grain=u_pixelRatio*u_dot;
   vec2 grid=frag/grain;
   vec2 p=(floor(grid)+.5)*grain/radius;
+  p *= 1.-.016*u_score.x-.009*u_score.y;
   float wave = length(p) - (1.-u_pulse)*1.54;
   float field = u_pulse*exp(-wave*wave*13.);
   p *= 1.-.16*field;
@@ -172,6 +176,9 @@ void main(){
   #ifdef SCULPTURES
   if (which>2.5) ink=u_blue;
 #endif
+  float d=length(p);
+  float rim=d-.98;
+  if (amount>0.) amount=clamp(amount+.026*u_score.x+.07*u_score.y*exp(-47.*rim*rim),.035,1.);
   vec3 dye=ink*(.54+.56*smoothstep(.05,.77,amount));
   dye=mix(dye,vec3(1.),smoothstep(.75,1.,amount)*.26);
   vec3 color=dye*step(1.,amount+threshold);
@@ -186,5 +193,12 @@ void main(){
     color=mix(vec3(1.),pigment,hit);
   }
   if(which<.5 && u_orbit>.5)color=traceOrbit(frag/radius,radius/u_pixelRatio,color,ink);
-  fragColor=vec4(mix(color,ink,.68*field*step(.94,threshold+.04)),1.);
+  float halo=(d-(1.07+.008*u_score.x))*120.;
+  float ring=(d-(1.01+.24*(1.-u_score.y)))*45.;
+  float shimmer=exp(-halo*halo)*u_score.z;
+  float ripple=exp(-ring*ring)*u_score.z*u_score.y;
+  vec3 base=mix(color,ink,.68*field*step(.94,threshold+.04));
+  float edge=1.-smoothstep(.438,.495,abs(frag.y)/u_resolution.y);
+  float glow=(.51*shimmer+.82*ripple)*step(.40,threshold)*edge;
+  fragColor=vec4(mix(base,ink,clamp(glow,0.,1.)),1.);
 }

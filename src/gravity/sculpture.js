@@ -1,3 +1,5 @@
+import { listen, onLeave } from './lifecycle.js';
+import { score } from './score.js';
 import { ShaderMount, ditheringFragmentShader } from '@paper-design/shaders';
 import source from './orbits.glsl?raw';
 import { prints } from './palette';
@@ -33,6 +35,7 @@ export function makeScene(root, settings, state, reduced) {
     pulse = 0;
   const params = () => ({
     u_clock: now,
+    u_score: state.playing && !reduced.matches ? score.uniforms() : [0, 0, 0, 0],
     u_pulse: pulse,
     u_paper: Number(document.documentElement.dataset.theme === 'light'),
     u_pigment: pigments[state.index],
@@ -138,6 +141,10 @@ export function makeScene(root, settings, state, reduced) {
       update();
     });
     monitor.observe(box);
+    onLeave(() => {
+      monitor.disconnect();
+      fallback();
+    });
     box.addEventListener(
       'pointermove',
       (e) => {
@@ -160,12 +167,12 @@ export function makeScene(root, settings, state, reduced) {
     };
     box.addEventListener('pointerleave', center);
     box.addEventListener('pointercancel', center);
-    window.addEventListener('ziang:theme', () => {
+    listen(window, 'ziang:theme', () => {
       // Also repaint paused canvases before the transition takes its snapshot.
       if (visible()) mount.setUniforms(params());
     });
-    document.addEventListener('visibilitychange', () => update());
-    window.addEventListener('pagehide', (e) => {
+    listen(document, 'visibilitychange', () => update());
+    listen(window, 'pagehide', (e) => {
       if (!e.persisted) {
         monitor.disconnect();
         fallback();

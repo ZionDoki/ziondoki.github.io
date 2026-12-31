@@ -1,0 +1,16 @@
+---
+import '../gravity/sound.css';
+---
+<div class="au" hidden>
+  <button class="au-play" type="button" aria-label="Play Ascent II" aria-keyshortcuts="M" aria-pressed="false">
+  <span class="bars" aria-hidden="true">{Array.from({length:7},()=> <i></i>)}</span><span class="au-name">Listen</span></button>
+  <button class="au-more" type="button" aria-label="Sound controls" aria-controls="au-mixer" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></button>
+  <section class="au-mixer" id="au-mixer" hidden>
+    <div class="atop"><span class="au-title">Ascent II</span><span class="phase"></span></div>
+    <div class="au-wave"><canvas aria-hidden="true" width="540" height="88"></canvas><input type="range" aria-label="Playback position" min="0" max="67.95" value="0" step=".05"></div>
+    <div class="atime"><span class="clock">00:00</span><span>01:08</span></div>
+    <div class="avol"><svg width="18" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM15 9q3 3 0 6M18 6q6 6 0 12"/></svg>
+    <input type="range" min="0" max="100" aria-label="Volume" class="mix-level" step="1"><output class="au-db"></output></div>
+    <div class="au-help"></div>
+  </section>
+</div>

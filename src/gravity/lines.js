@@ -1,3 +1,5 @@
+import { listen, onLeave } from './lifecycle.js';
+import { score } from './score.js';
 // Two pen plots. Geometry stays in normalized coordinates so a drawing
 // survives orientation changes, resizing and language switches.
 const { sin, cos, PI, exp } = Math,
@@ -36,10 +38,11 @@ export function makeLines(canvas, state, reduced) {
     ctx.lineJoin = 'round';
     update();
   }
+  const music = () => state.playing && !reduced.matches && score.active ? score.read() : null;
   function waves(t) {
     const count = Math.max(28, Math.min(66, Math.round(h / 5)));
     const twist = 0.85 * sin(0.82 * t) + 1.2 * x;
-    const gap = shock * 0.15;
+    const gap = shock * 0.15 + (music()?.bass || 0) * 0.009;
     ctx.lineWidth = Math.max(0.68, w / 820);
     ctx.globalCompositeOperation = paper ? 'source-over' : 'lighter';
     for (let j = 0; j <= count; j++) {
@@ -69,7 +72,7 @@ export function makeLines(canvas, state, reduced) {
   }
   function knot(t) {
     const count = Math.max(36, Math.min(74, Math.round(w / 10)));
-    const radius = Math.min(w, h) * 0.142;
+    const radius = Math.min(w, h) * 0.142 * (1 + (music()?.bass || 0) * 0.026);
     const rot = 0.28 * t + x * 0.6,
       tilt = 0.34 * sin(t * 0.38) + 0.45 * y;
     const turn = cos(rot),
@@ -108,7 +111,7 @@ export function makeLines(canvas, state, reduced) {
   }
   function drawing(t) {
     ctx.globalCompositeOperation = paper ? 'source-over' : 'lighter';
-    const trail = Math.min(w, h) * 0.068;
+    const trail = Math.min(w, h) * 0.068 * (1 + (music()?.pulse || 0) * 0.18);
     const size = stroke.length;
     const coords = stroke.map(([px, py], i) => {
       const [x0, y0] = stroke[Math.max(0, i - 4)];
@@ -223,16 +226,24 @@ export function makeLines(canvas, state, reduced) {
           { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' },
         );
     };
-  window.addEventListener('ziang:theme', () => {
+  listen(window, 'ziang:theme', () => {
     paper = document.documentElement.dataset.theme === 'light';
     if (visible && w && h) paint();
   });
-  new ResizeObserver(size).observe(canvas);
-  new IntersectionObserver(([e]) => {
+  const resize = new ResizeObserver(size);
+  resize.observe(canvas);
+  const monitor = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     update();
-  }).observe(canvas);
-  document.addEventListener('visibilitychange', update);
+  });
+  monitor.observe(canvas);
+  onLeave(() => {
+    covered = true;
+    resize.disconnect();
+    monitor.disconnect();
+    cancelAnimationFrame(frame);
+  });
+  listen(document, 'visibilitychange', update);
   size();
   return {
     update,

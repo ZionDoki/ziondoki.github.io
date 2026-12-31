@@ -1,3 +1,4 @@
+import { listen, onLeave } from './lifecycle.js';
 import { effects, readPreferences, savePreferences, moving, reduced } from './effects.js';
 import { makeScene } from './sculpture.js';
 import { makeLines } from './lines.js';
@@ -121,6 +122,7 @@ function previews(state, figures) {
     tile.remove();
     active = null;
   }
+  onLeave(clear);
   function open(thumb) {
     if (!moving() || !state.playing || active === thumb) return;
     clear();
@@ -229,11 +231,11 @@ export function archive() {
       savePreferences(state);
       apply();
     };
-  reduced.addEventListener('change', () => {
+  listen(reduced, 'change', () => {
     Object.assign(state, readPreferences());
     apply();
   });
-  window.addEventListener('pageshow', (e) => {
+  listen(window, 'pageshow', (e) => {
     if (e.persisted) {
       all('dialog[open]').forEach((dialog) => dialog.close());
       Object.assign(state, readPreferences());
@@ -286,8 +288,10 @@ export function archive() {
       const height = document.documentElement.scrollHeight - innerHeight;
       progress.style.transform = 'scaleX(' + Math.max(0, Math.min(1, scrollY / Math.max(1, height))) + ')';
     }
-    new ResizeObserver(measure).observe(document.body);
-    window.addEventListener('scroll', measure, { passive: true });
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    onLeave(() => observer.disconnect());
+    listen(window, 'scroll', measure, { passive: true });
     measure();
   }
   for (const link of all('.cover')) {

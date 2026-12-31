@@ -1,3 +1,4 @@
+import { onLeave } from './lifecycle.js';
 const root = document.documentElement;
 export const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 export const moving = () => !reduced.matches && !root.hasAttribute('data-still');
@@ -74,6 +75,7 @@ export function effects() {
     },
     { rootMargin: '0px 0px 30px 0px' },
   );
+  onLeave(() => reveal.disconnect());
   document
     .querySelectorAll('[data-reveal],.content > *,.front-copy > :not(h1),.heading-text > :not(h1),.toolbar')
     .forEach((n) => reveal.observe(n));

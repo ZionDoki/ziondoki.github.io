@@ -1,4 +1,8 @@
+---
+import Sound from './Sound.astro';
+---
 <div class="preferences">
+  <Sound/>
   <button type="button" class="theme-switch" aria-label="Switch to light mode" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <g class="solar">
@@ -13,7 +17,3 @@
   </button>
   <slot/>
 </div>
-<script>
-  import { wireTheme } from '../gravity/theme.js';
-  wireTheme();
-</script>

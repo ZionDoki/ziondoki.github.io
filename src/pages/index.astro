@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { siteMeta } from '../data/site';
 import Symbols from '../components/Symbols.astro';
+import MotionScript from '../components/MotionScript.astro';
 import Preferences from '../components/Preferences.astro';
 import ThemeSwitch from '../components/ThemeSwitch.astro';
 import '../gravity/home.css';
@@ -189,15 +190,6 @@ const archiveLinks = [['/publications/', 'All publications', '全部论文'], ['
       #gravity-home .gv-nav .gv-desktop {display:inline-flex}
       @media(max-width:650px){#gravity-home .gv-mast {flex-wrap:wrap} #gravity-home .gv-nav{flex-wrap:wrap} #gravity-home .gv-mobile.gv-menu {display:none}}
     </style></noscript>
-    <script>
-      import { start } from '../gravity/home.js';
-      const home = document.getElementById('gravity-home');
-      import { effects, readPreferences, savePreferences } from '../gravity/effects.js';
-      if (home) {
-        const landing = start(home, {state: readPreferences(), onChange: savePreferences});
-        effects();
-        window.addEventListener('pageshow', e=>{ if(e.persisted) landing.restore(readPreferences()); });
-      }
-    </script>
+    <MotionScript/>
   </body>
 </html>

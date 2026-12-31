@@ -1,3 +1,4 @@
+import { listen, onLeave } from './lifecycle.js';
 import { moving } from './effects.js';
 
 export function wireTheme() {
@@ -73,11 +74,13 @@ export function wireTheme() {
   label();
   toggle.hidden = false;
   toggle.addEventListener('click', switchTheme);
-  new MutationObserver(label).observe(page, { attributeFilter: ['lang'] });
-  window.addEventListener('storage', (e) => {
+  const observer = new MutationObserver(label);
+  onLeave(() => observer.disconnect());
+  observer.observe(page, { attributeFilter: ['lang'] });
+  listen(window, 'storage', (e) => {
     if (e.key === 'ziang-theme') restore();
   });
-  window.addEventListener('pageshow', (e) => {
+  listen(window, 'pageshow', (e) => {
     if (e.persisted) restore();
   });
 }

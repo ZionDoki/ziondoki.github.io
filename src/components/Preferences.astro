@@ -1,3 +1,7 @@
+---
+import { ClientRouter } from 'astro:transitions';
+---
+<ClientRouter fallback="swap" />
 <script is:inline>
   // Apply before first paint, including when a visitor follows a themed link.
   (function () {

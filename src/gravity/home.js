@@ -1,3 +1,4 @@
+import { listen } from './lifecycle.js';
 import { makeScene } from './sculpture.js';
 export function start(root, options = {}) {
   const q = (s) => root.querySelector(s);
@@ -176,7 +177,7 @@ export function start(root, options = {}) {
     clearTimeout(copyTimer);
     copyTimer = setTimeout(() => (status.textContent = ''), 3600);
   };
-  document.addEventListener('keydown', (e) => {
+  listen(document, 'keydown', (e) => {
     if (e.defaultPrevented || e.metaKey || e.altKey || e.ctrlKey) return;
     if (modal) {
       if (e.key === 'Escape') {
@@ -203,7 +204,7 @@ export function start(root, options = {}) {
       choose(prefs.index + (e.key === 'ArrowRight' ? 1 : -1));
     }
   });
-  reduced.addEventListener('change', () => {
+  listen(reduced, 'change', () => {
     if (reduced.matches) {
       prefs.playing = false;
       art.update();
