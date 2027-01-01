@@ -1,12 +1,12 @@
 export const siteMeta = {
 	name: 'Ziang Liu',
-	title: 'Ph.D. Candidate in Computer Science at Lanzhou University',
+	title: 'Ph.D. in Computer Science · Lanzhou\u00a0University',
 	description:
 		'Academic homepage for Ziang Liu, focusing on open-source license compliance, software supply chain security, vulnerability detection, and trustworthy software engineering.',
 	email: 'zique@foxmail.com',
 	phone: '/',
 	location: 'Lanzhou, China',
-	affiliation: 'Lanzhou University',
+	almaMater: 'Lanzhou University',
 	repository: 'https://github.com/ZionDoki/',
 	cvHref: '/cv.pdf',
 };
@@ -21,7 +21,7 @@ export const cvSummary = {
 		'My work connects academic research with deployable systems, especially in open-source compliance analysis, software supply chain security, and trustworthy software engineering.',
 	education: [
 		{
-			period: '2018-2026 (expected)',
+			period: '2018-2026',
 			title: 'Ph.D. in Computer Science',
 			meta: 'Lanzhou University, Lanzhou, China',
 		},

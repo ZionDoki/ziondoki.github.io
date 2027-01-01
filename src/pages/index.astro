@@ -37,7 +37,7 @@ const editions = [
 });
 const canonical = new URL('/', Astro.site || Astro.url.origin);
 const title = siteMeta.name + ' · Software security';
-const intro = 'I study open-source licensing and software supply chain security at Lanzhou University.';
+const intro = `I earned my Ph.D. in Computer Science at ${siteMeta.almaMater}. I study open-source licensing and software supply chain security.`;
 const archiveLinks = [['/publications/', 'All publications', '全部论文'], ['/projects/', 'Projects', '项目'], ['/writing/', 'Writing', '随笔']];
 ---
 <!doctype html>
@@ -92,8 +92,8 @@ const archiveLinks = [['/publications/', 'All publications', '全部论文'], ['
                 <span class="gv-en gv-hero-name" data-kinetic>Ziang<span class="gv-last"> Liu<i aria-hidden="true"></i></span></span>
                 <span class="gv-zh gv-cn-name" data-kinetic>刘子昂<i aria-hidden="true"></i></span>
               </h1>
-              <p class="gv-en">Ph.D. candidate at {siteMeta.affiliation}.<br/>I study open-source licensing and<br class="gv-break"/> software supply chain security.</p>
-              <p class="gv-zh">兰州大学计算机科学博士生。<br/>我研究软件供应链安全，也开发工具，<br class="gv-break"/>帮助开发者识别开源许可证冲突。</p>
+              <p class="gv-en">I earned my Ph.D. at {siteMeta.almaMater}.<br/>I study open-source licensing and<br class="gv-break"/> software supply chain security.</p>
+              <p class="gv-zh">兰州大学计算机科学博士。<br/>我研究软件供应链安全，也开发工具，<br class="gv-break"/>帮助开发者识别开源许可证冲突。</p>
             </div>
             <div class="gv-art">
               <div class="gv-planes" aria-hidden="true">
@@ -172,7 +172,7 @@ const archiveLinks = [['/publications/', 'All publications', '全部论文'], ['
               <button data-close type="button" aria-label="Close"><svg aria-hidden="true"><use href="#gv-close"/></svg></button>
             </div>
             <h2 id="gv-mail-heading">Ziang Liu<i></i><span lang="zh-Hans">刘子昂</span></h2>
-            <p><span class="gv-en">Computer Science · Lanzhou University</span><span class="gv-zh">兰州大学 · 计算机科学</span></p>
+            <p><span class="gv-en">{siteMeta.title}</span><span class="gv-zh">兰州大学 · 计算机科学博士</span></p>
             <div class="gv-address">
               <a href={'mailto:'+siteMeta.email}>{siteMeta.email}<svg aria-hidden="true"><use href="#gv-out"/></svg></a>
               <button class="gv-copy" type="button" aria-label="Copy email address">
